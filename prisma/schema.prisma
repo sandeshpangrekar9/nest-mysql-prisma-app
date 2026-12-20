@@ -1,0 +1,97 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "mysql"
+}
+
+// ==========================================
+// ROLE
+// ==========================================
+
+model Role {
+  id          BigInt   @id @default(autoincrement()) @db.UnsignedBigInt
+  name        String   @unique @db.VarChar(50)
+  permissions Json     @default("[]")
+  isSystem    Boolean  @default(false) @map("is_system")
+  createdBy   BigInt?  @map("created_by") @db.UnsignedBigInt
+  updatedBy   BigInt?  @map("updated_by") @db.UnsignedBigInt
+  createdAt   DateTime @default(now()) @map("created_at") @db.DateTime(3)
+  updatedAt   DateTime @updatedAt @map("updated_at") @db.DateTime(3)
+
+  users User[]
+
+  @@map("roles")
+}
+
+// ==========================================
+// USER
+// ==========================================
+
+model User {
+  id           BigInt   @id @default(autoincrement()) @db.UnsignedBigInt
+  roleId       BigInt   @map("role_id") @db.UnsignedBigInt
+  name         String   @db.VarChar(100)
+  email        String   @unique @db.VarChar(150)
+  password     String   @db.VarChar(255)
+  mobileNumber String?  @map("mobile_number") @db.VarChar(20)
+  status       String   @default("active") @db.VarChar(20)
+  createdBy    BigInt?  @map("created_by") @db.UnsignedBigInt
+  updatedBy    BigInt?  @map("updated_by") @db.UnsignedBigInt
+  createdAt    DateTime @default(now()) @map("created_at") @db.DateTime(3)
+  updatedAt    DateTime @updatedAt @map("updated_at") @db.DateTime(3)
+
+  role          Role          @relation(fields: [roleId], references: [id], onDelete: Restrict, onUpdate: Cascade)
+  addresses     Address[]
+  familyDetails FamilyDetail?
+
+  @@index([roleId])
+  @@map("users")
+}
+
+// ==========================================
+// ADDRESS
+// ==========================================
+
+model Address {
+  id           BigInt   @id @default(autoincrement()) @db.UnsignedBigInt
+  userId       BigInt   @map("user_id") @db.UnsignedBigInt
+  addressLine1 String   @map("address_line_1") @db.VarChar(255)
+  addressLine2 String?  @map("address_line_2") @db.VarChar(255)
+  city         String   @db.VarChar(100)
+  state        String   @db.VarChar(100)
+  country      String   @db.VarChar(100)
+  pincode      String   @db.VarChar(20)
+  createdBy    BigInt?  @map("created_by") @db.UnsignedBigInt
+  updatedBy    BigInt?  @map("updated_by") @db.UnsignedBigInt
+  createdAt    DateTime @default(now()) @map("created_at") @db.DateTime(3)
+  updatedAt    DateTime @updatedAt @map("updated_at") @db.DateTime(3)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+
+  @@index([userId])
+  @@map("addresses")
+}
+
+// ==========================================
+// FAMILY DETAILS
+// ==========================================
+
+model FamilyDetail {
+  id            BigInt   @id @default(autoincrement()) @db.UnsignedBigInt
+  userId        BigInt   @unique @map("user_id") @db.UnsignedBigInt
+  fatherName    String?  @map("father_name") @db.VarChar(100)
+  motherName    String?  @map("mother_name") @db.VarChar(100)
+  maritalStatus String?  @map("marital_status") @db.VarChar(30)
+  spouseName    String?  @map("spouse_name") @db.VarChar(100)
+  createdBy     BigInt?  @map("created_by") @db.UnsignedBigInt
+  updatedBy     BigInt?  @map("updated_by") @db.UnsignedBigInt
+  createdAt     DateTime @default(now()) @map("created_at") @db.DateTime(3)
+  updatedAt     DateTime @updatedAt @map("updated_at") @db.DateTime(3)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+
+  @@map("family_details")
+}
